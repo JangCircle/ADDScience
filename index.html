@@ -1,0 +1,2311 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>국방과학연구소(ADD) 얼굴 인식 보안 콘솔</title>
+  <style>
+:root {
+  --add-deep: #061830;
+  --add-navy: #0b2545;
+  --add-navy-light: #133863;
+  --add-blue: #164e87;
+  --add-blue-bright: #1f6bb8;
+  --add-gold: #c89b2b;
+  --add-gold-bright: #e5be58;
+  --add-cyan: #24d8c4;
+  --add-bg: #edf2f7;
+  --add-surface: #ffffff;
+  --add-surface-soft: #f5f8fc;
+  --add-border: #cfdbe8;
+  --add-text: #10233b;
+  --add-muted: #52657e;
+  --ok: #0f766e;
+  --ok-bg: #e2f5f2;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  font-family: "Inter", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+  color: var(--add-text);
+  background: var(--add-bg);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(22, 78, 135, 0.08), transparent 40%),
+    radial-gradient(circle at 100% 0%, rgba(200, 155, 43, 0.07), transparent 36%),
+    var(--add-bg);
+  color: var(--add-text);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Top ADD Command Bar */
+.topbar {
+  background: linear-gradient(90deg, var(--add-deep) 0%, var(--add-navy) 65%, var(--add-navy-light) 100%);
+  color: #ffffff;
+  border-bottom: 3px solid var(--add-gold);
+  box-shadow: 0 4px 20px rgba(6, 24, 48, 0.22);
+}
+
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.emblem {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(229, 190, 88, 0.55);
+  border-radius: 10px;
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.eyebrow {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--add-gold-bright);
+  text-transform: uppercase;
+}
+
+.brand h1 {
+  margin: 1px 0 0;
+  font-size: 1.18rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.sys-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #bfd1e6;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.admin-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dbe8f8;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  white-space: nowrap;
+}
+
+.admin-badge.active {
+  background: var(--add-gold);
+  color: var(--add-deep);
+  border-color: var(--add-gold);
+}
+
+.btn-top {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  border-radius: 8px;
+  background: rgba(229, 190, 88, 0.16);
+  color: #fff6d9;
+  border: 1px solid rgba(229, 190, 88, 0.65);
+  white-space: nowrap;
+}
+
+.btn-top:hover:not(:disabled) {
+  background: rgba(229, 190, 88, 0.28);
+}
+
+/* Main Console Grid */
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 18px 34px;
+}
+
+.lockdown-banner {
+  background: linear-gradient(90deg, #991b1b, #b91c1c);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.86rem;
+  text-align: center;
+  padding: 9px 14px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  border: 1px solid #f87171;
+  box-shadow: 0 4px 14px rgba(185, 28, 28, 0.25);
+}
+
+.console-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--add-surface);
+  border: 1px solid var(--add-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(6, 24, 48, 0.06);
+  overflow: hidden;
+}
+
+/* Left: Biometric Scanner Panel */
+.scanner-panel {
+  background: var(--add-deep);
+  border-color: #1f3c63;
+  color: #e6effa;
+}
+
+.scanner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  background: rgba(11, 37, 69, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.scanner-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #e9f2ff;
+  letter-spacing: 0.03em;
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #64748b;
+  box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.25);
+}
+
+.live-dot.on {
+  background: var(--add-cyan);
+  box-shadow: 0 0 0 3px rgba(36, 216, 196, 0.28);
+}
+
+.live-dot.lockdown {
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35);
+}
+
+.mesh-toggle {
+  display: flex;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mesh-toggle button {
+  min-height: 26px;
+  padding: 3px 9px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 6px;
+  background: transparent;
+  color: #a7bed9;
+  border: 0;
+}
+
+.mesh-toggle button.active {
+  background: var(--add-blue-bright);
+  color: #ffffff;
+}
+
+.viewport {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background:
+    radial-gradient(circle at center, rgba(22, 78, 135, 0.22) 0%, rgba(6, 24, 48, 0.96) 72%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 28px),
+    var(--add-deep);
+  overflow: hidden;
+}
+
+.viewport video,
+.viewport canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+/* Corner targeting brackets */
+.reticle {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: rgba(229, 190, 88, 0.78);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 4;
+}
+.reticle.tl { top: 12px; left: 12px; border-width: 2.5px 0 0 2.5px; border-radius: 4px 0 0 0; }
+.reticle.tr { top: 12px; right: 12px; border-width: 2.5px 2.5px 0 0; border-radius: 0 4px 0 0; }
+.reticle.bl { bottom: 12px; left: 12px; border-width: 0 0 2.5px 2.5px; border-radius: 0 0 0 4px; }
+.reticle.br { bottom: 12px; right: 12px; border-width: 0 2.5px 2.5px 0; border-radius: 0 0 4px 0; }
+
+#cameraPrediction {
+  position: absolute;
+  top: 14px;
+  left: 44px;
+  right: 44px;
+  z-index: 5;
+  text-align: center;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #7ef7dc;
+  background: rgba(6, 24, 48, 0.88);
+  border: 1px solid rgba(36, 216, 196, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+#cameraPrediction.warn {
+  color: #fde68a;
+  border-color: #f59e0b;
+}
+
+#cameraPrediction.denied {
+  color: #fecaca;
+  border-color: #ef4444;
+  background: rgba(127, 29, 29, 0.9);
+}
+
+#cue {
+  position: absolute;
+  bottom: 14px;
+  left: 44px;
+  right: 44px;
+  z-index: 5;
+  text-align: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #f8fafc;
+  background: rgba(6, 24, 48, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Telemetry Strip under Viewport */
+.telemetry-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tel-item {
+  background: var(--add-navy);
+  padding: 8px 12px;
+}
+
+.tel-item span {
+  display: block;
+  font-size: 0.68rem;
+  color: #8ea9c9;
+  letter-spacing: 0.04em;
+}
+
+.tel-item strong {
+  font-size: 0.88rem;
+  color: #e9f2ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.scanner-controls {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #081e3b;
+}
+
+.scanner-controls button {
+  flex: 1;
+}
+
+/* Right: Control Console Panel */
+.control-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 10px 10px 0;
+  background: var(--add-surface-soft);
+  border-bottom: 1px solid var(--add-border);
+}
+
+.nav-tabs button {
+  min-height: 40px;
+  padding: 6px 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 9px 9px 0 0;
+  background: transparent;
+  color: #49607e;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  white-space: nowrap;
+}
+
+.nav-tabs button[aria-selected="true"] {
+  background: var(--add-surface);
+  color: var(--add-navy);
+  border-color: var(--add-border);
+  box-shadow: inset 0 3px 0 var(--add-gold);
+}
+
+.panel-body {
+  padding: 16px;
+}
+
+.status-bar {
+  margin-top: auto;
+  padding: 10px 16px;
+  background: var(--add-surface-soft);
+  border-top: 1px solid var(--add-border);
+  font-size: 0.8rem;
+  color: var(--add-navy);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-bar::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--add-blue);
+  flex-shrink: 0;
+}
+
+/* Generic Controls */
+button {
+  font: inherit;
+  font-weight: 700;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 13px;
+  background: var(--add-blue);
+  color: #ffffff;
+  cursor: pointer;
+  min-height: 42px;
+  transition: background 0.15s ease, transform 0.08s ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--add-navy-light);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  background: #dce3ec;
+  color: #7c8ca1;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--add-gold);
+  outline-offset: 2px;
+}
+
+.btn-secondary {
+  background: #e8eef6;
+  color: var(--add-navy);
+  border: 1px solid #c9d7e8;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #d8e3f2;
+}
+
+.btn-dark-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #dce9f8;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.btn-dark-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.btn-gold {
+  background: var(--add-gold);
+  color: var(--add-deep);
+}
+
+.btn-gold:hover:not(:disabled) {
+  background: #b58a22;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #991b1b;
+}
+
+.text-link {
+  background: none;
+  color: var(--add-muted);
+  font-size: 0.82rem;
+  min-height: 32px;
+  padding: 4px 2px;
+}
+
+.text-link:hover:not(:disabled) {
+  background: none;
+  color: var(--danger);
+  text-decoration: underline;
+}
+
+.text-link:disabled {
+  background: none;
+  color: #9aa9bc;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="password"] {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #b5c4d6;
+  border-radius: 8px;
+  padding: 7px 9px;
+  background: #ffffff;
+  color: var(--add-text);
+}
+
+input:disabled {
+  background: #f1f5f9;
+  color: #7c8ca1;
+}
+
+/* Identity Collection Tab */
+.class-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.class-card {
+  background: var(--add-surface-soft);
+  border: 1px solid #d4dfec;
+  border-left: 4px solid var(--add-blue);
+  border-radius: 11px;
+  padding: 11px 12px;
+}
+
+.class-card.external {
+  border-left-color: #64748b;
+}
+
+.class-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.class-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--add-blue);
+  background: #e1ecf8;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.class-card.external .class-tag {
+  color: #475569;
+  background: #e2e8f0;
+}
+
+.count-pill {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--add-navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.class-row-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.class-row-actions button {
+  white-space: nowrap;
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+}
+
+.mini-bar {
+  height: 5px;
+  background: #dce5f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.mini-bar > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--add-blue);
+  transition: width 0.2s ease;
+}
+
+.class-card.external .mini-bar > i {
+  background: #64748b;
+}
+
+.goal-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.84rem;
+}
+
+.goal-bar input {
+  width: 62px;
+}
+
+.presets {
+  display: flex;
+  gap: 4px;
+}
+
+.presets button {
+  min-height: 32px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+}
+
+/* Train Tab */
+.train-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.metric-box {
+  background: var(--add-surface-soft);
+  border: 1px solid #d4dfec;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.metric-box span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--add-muted);
+}
+
+.metric-box strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.96rem;
+  color: var(--add-navy);
+}
+
+progress,
+meter {
+  width: 100%;
+  height: 14px;
+  display: block;
+  margin: 8px 0;
+  accent-color: var(--add-blue);
+}
+
+.train-arch {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f1f5fa;
+  border: 1px solid #d5e0ec;
+  font-size: 0.78rem;
+  color: var(--add-muted);
+  line-height: 1.5;
+}
+
+.train-arch strong {
+  color: var(--add-navy);
+}
+
+/* Predict Tab */
+.decision-card {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--add-surface-soft);
+  border: 1px solid #d4dfec;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.decision-card strong {
+  font-size: 0.96rem;
+  color: var(--add-navy);
+}
+
+.clearance-chip {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.clearance-chip.ok { background: var(--ok-bg); color: var(--ok); }
+.clearance-chip.warn { background: var(--warn-bg); color: var(--warn); }
+.clearance-chip.denied { background: var(--danger-bg); color: var(--danger); }
+
+.prob label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.prob output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--add-navy);
+}
+
+/* Admin Tab */
+.admin-lock-box {
+  text-align: center;
+  padding: 24px 14px;
+  background: var(--add-surface-soft);
+  border: 1px dashed #99aec6;
+  border-radius: 12px;
+}
+
+.admin-lock-box h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--add-navy);
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.kpi {
+  background: var(--add-surface-soft);
+  border: 1px solid #d4dfec;
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+
+.kpi span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--add-muted);
+}
+
+.kpi strong {
+  font-size: 1.08rem;
+  color: var(--add-navy);
+}
+
+.admin-section {
+  background: var(--add-surface-soft);
+  border: 1px solid #d4dfec;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.admin-section h3 {
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  color: var(--add-navy);
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  margin: 5px 0;
+  cursor: pointer;
+}
+
+.range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.range-wrap input[type="range"] {
+  flex: 1;
+  accent-color: var(--add-blue);
+}
+
+.log-wrap {
+  max-height: 170px;
+  overflow-y: auto;
+  border: 1px solid #d4dfec;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+
+th, td {
+  padding: 6px 7px;
+  border-bottom: 1px solid #e6edf5;
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  background: var(--add-navy);
+  color: #ffffff;
+  position: sticky;
+  top: 0;
+}
+
+.log-act {
+  min-height: 24px;
+  padding: 2px 6px;
+  font-size: 0.68rem;
+  border-radius: 5px;
+  margin-right: 3px;
+}
+
+.admin-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.admin-btn-grid button {
+  min-height: 36px;
+  padding: 6px 8px;
+  font-size: 0.78rem;
+}
+
+.note {
+  margin: 6px 0;
+  font-size: 0.78rem;
+  color: var(--add-muted);
+}
+
+details {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--add-muted);
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--add-navy);
+}
+
+footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 18px 24px;
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--add-muted);
+}
+
+/* Modal & Toast */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 24, 48, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal {
+  width: 100%;
+  max-width: 350px;
+  background: #ffffff;
+  border-radius: 14px;
+  border-top: 4px solid var(--add-gold);
+  padding: 20px;
+  box-shadow: 0 18px 40px rgba(6, 24, 48, 0.3);
+}
+
+.modal h3 {
+  margin: 0 0 6px;
+  color: var(--add-navy);
+}
+
+.modal input {
+  margin: 10px 0 6px;
+}
+
+.modal-error {
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 600;
+  min-height: 18px;
+  margin-bottom: 8px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.modal-actions button {
+  flex: 1;
+  min-height: 38px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--add-deep);
+  color: #ffffff;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--add-gold);
+  box-shadow: 0 8px 22px rgba(6, 24, 48, 0.3);
+  z-index: 110;
+}
+
+@media (max-width: 900px) {
+  .console-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .sys-clock {
+    display: none;
+  }
+  .nav-tabs button {
+    font-size: 0.72rem;
+    padding: 6px 2px;
+  }
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.6V11.8C4 16.9 7.4 21.5 12 23C16.6 21.5 20 16.9 20 11.8V5.6L12 2Z" stroke="#E5BE58" stroke-width="1.8" fill="rgba(229,190,88,0.14)"/>
+            <circle cx="12" cy="10.5" r="2.6" stroke="#24D8C4" stroke-width="1.6"/>
+            <path d="M7.8 16.5C8.6 14.7 10.1 13.8 12 13.8C13.9 13.8 15.4 14.7 16.2 16.5" stroke="#E9F2FF" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="eyebrow">Agency for Defense Development · 26-2 KISH 과학탐구실험</span>
+          <h1>국방과학연구소 얼굴 인식 보안 콘솔</h1>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="sysClock" class="sys-clock">--:--:--</span>
+        <span id="adminBadge" class="admin-badge">일반 모드</span>
+        <button id="adminHeaderBtn" class="btn-top" type="button">관리자 로그인</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div id="lockdownBanner" class="lockdown-banner" role="alert" hidden>
+      비상 잠금(LOCKDOWN) 발동 중 · 모든 출입 승인과 신규 얼굴 데이터 수집이 차단됩니다.
+    </div>
+
+    <div class="console-grid">
+      <!-- 좌측: 실시간 생체 스캐너 뷰포트 -->
+      <section class="panel scanner-panel" aria-label="얼굴 특징점 스캐너">
+        <div class="scanner-head">
+          <div class="scanner-title">
+            <span id="liveDot" class="live-dot"></span>
+            <span id="scannerModeLabel">BIOMETRIC FACE SCANNER · 대기</span>
+          </div>
+          <div class="mesh-toggle" role="group" aria-label="얼굴 점 표시 방식">
+            <button id="meshKeyBtn" class="active" type="button">핵심 35점</button>
+            <button id="meshDenseBtn" type="button">정밀 메쉬</button>
+          </div>
+        </div>
+
+        <div class="viewport">
+          <video id="video" autoplay muted playsinline></video>
+          <canvas id="overlay"></canvas>
+          <span class="reticle tl"></span>
+          <span class="reticle tr"></span>
+          <span class="reticle bl"></span>
+          <span class="reticle br"></span>
+          <div id="cameraPrediction" hidden></div>
+          <div id="cue">카메라를 켜면 얼굴 특징점이 표시됩니다</div>
+        </div>
+
+        <div class="telemetry-strip">
+          <div class="tel-item">
+            <span>분석 FPS</span>
+            <strong id="telFps">—</strong>
+          </div>
+          <div class="tel-item">
+            <span>얼굴 검출률</span>
+            <strong id="telRate">—</strong>
+          </div>
+          <div class="tel-item">
+            <span>추적 포인트</span>
+            <strong id="telPoints">35점 (윤곽선)</strong>
+          </div>
+        </div>
+
+        <div class="scanner-controls">
+          <button id="start" type="button">카메라 스캐너 켜기</button>
+          <button id="stop" class="btn-dark-secondary" type="button" disabled>스캐너 끄기</button>
+        </div>
+      </section>
+
+      <!-- 우측: 통합 제어 콘솔 -->
+      <section class="panel control-panel" id="workspace" aria-label="보안 출입 제어 콘솔">
+        <div class="nav-tabs" role="tablist" aria-label="콘솔 메뉴">
+          <button id="collectTab" type="button" role="tab" aria-selected="true" aria-controls="collectPanel">1. 신원 수집</button>
+          <button id="trainTab" type="button" role="tab" aria-selected="false" aria-controls="trainPanel" tabindex="-1">2. 모델 학습</button>
+          <button id="predictTab" type="button" role="tab" aria-selected="false" aria-controls="predictPanel" tabindex="-1">3. 실시간 판정</button>
+          <button id="adminTab" type="button" role="tab" aria-selected="false" aria-controls="adminPanel" tabindex="-1">4. 관리자</button>
+        </div>
+
+        <div class="panel-body">
+          <!-- 1. 신원 수집 -->
+          <div id="collectPanel" role="tabpanel" aria-labelledby="collectTab">
+            <div class="class-stack">
+              <div class="class-card">
+                <div class="class-row-top">
+                  <span class="class-tag">인가 등급 A</span>
+                  <span class="count-pill"><strong id="count0">0</strong> / <span id="goal0">10</span>회</span>
+                </div>
+                <div class="class-row-actions">
+                  <input id="name0" type="text" maxlength="20" value="임원(인가자)" autocomplete="off" aria-label="신원 1 이름">
+                  <button id="record0" type="button" disabled>1회 기록</button>
+                </div>
+                <div class="mini-bar"><i id="bar0"></i></div>
+              </div>
+
+              <div class="class-card external">
+                <div class="class-row-top">
+                  <span class="class-tag">비인가/방문 등급 B</span>
+                  <span class="count-pill"><strong id="count1">0</strong> / <span id="goal1">10</span>회</span>
+                </div>
+                <div class="class-row-actions">
+                  <input id="name1" type="text" maxlength="20" value="외부 방문객" autocomplete="off" aria-label="신원 2 이름">
+                  <button id="record1" class="btn-secondary" type="button" disabled>1회 기록</button>
+                </div>
+                <div class="mini-bar"><i id="bar1"></i></div>
+              </div>
+            </div>
+
+            <div class="goal-bar">
+              <label for="target">목표</label>
+              <input id="target" type="number" min="1" max="100" step="1" value="10" inputmode="numeric">
+              <span>회</span>
+              <div class="presets">
+                <button id="goal5" class="btn-secondary" type="button">5</button>
+                <button id="goal10" class="btn-secondary" type="button">10</button>
+                <button id="goal20" class="btn-secondary" type="button">20</button>
+              </div>
+            </div>
+
+            <details>
+              <summary>얼굴 특징점 추출 방식</summary>
+              <p>3초 준비 후 1.5초 동안 얼굴의 35개 핵심 점(윤곽·눈·눈썹·코·입)을 추적해 양안 거리로 크기를 정규화합니다. 정밀 메쉬 모드로 바꾸면 전체 얼굴 랜드마크 점을 화면에서 확인할 수 있습니다.</p>
+            </details>
+
+            <button id="reset" class="text-link" type="button" disabled>수집 데이터 및 모델 초기화</button>
+          </div>
+
+          <!-- 2. 모델 학습 -->
+          <div id="trainPanel" role="tabpanel" aria-labelledby="trainTab" hidden>
+            <div class="train-summary">
+              <div class="metric-box">
+                <span>수집 현황</span>
+                <strong id="trainCollectSummary">0 / 0회</strong>
+              </div>
+              <div class="metric-box">
+                <span>임계값 (MFA)</span>
+                <strong id="trainThresholdSummary">70%</strong>
+              </div>
+            </div>
+
+            <p id="trainHelp" class="note">각 신원 클래스를 목표 횟수 이상 수집하면 학습할 수 있습니다.</p>
+            <button id="train" class="btn-gold" style="width:100%;" type="button" disabled>보안 분류 모델 학습하기</button>
+            <progress id="progress" max="60" value="0" aria-label="학습 진행률"></progress>
+            <p id="training" class="note" role="status">학습 데이터 대기 중</p>
+            <p id="trainedCounts" class="note">아직 학습한 모델이 없습니다.</p>
+
+            <div class="train-arch">
+              <strong>신경망 구조</strong><br>
+              입력 1,260 (12시점 × 35점 × 3축) → Dense 16 (ReLU, L2) → Dense 2 (Softmax)<br>
+              Optimizer: Adam(0.003) · Batch 8 · Epochs 60
+            </div>
+          </div>
+
+          <!-- 3. 실시간 판정 -->
+          <div id="predictPanel" role="tabpanel" aria-labelledby="predictTab" hidden>
+            <button id="predict" style="width:100%;" type="button" disabled>실시간 인식 시작</button>
+
+            <div class="decision-card">
+              <strong id="prediction" role="status">학습 후 얼굴을 보여 주세요.</strong>
+              <span id="clearanceChip" class="clearance-chip">대기 중</span>
+            </div>
+
+            <div class="prob">
+              <label><span id="label0">임원(인가자)</span><output id="p0">—</output></label>
+              <meter id="m0" min="0" max="1" value="0"></meter>
+            </div>
+            <div class="prob">
+              <label><span id="label1">외부 방문객</span><output id="p1">—</output></label>
+              <meter id="m1" min="0" max="1" value="0"></meter>
+            </div>
+
+            <p id="modelInfo" class="note">아직 학습한 모델이 없습니다.</p>
+
+            <details>
+              <summary>출입 판정 기준</summary>
+              <p>최고 확률이 관리자 임계값(기본 70%) 미만이면 <strong>추가 인증(MFA) 보류</strong>로 분류하며, 비상 잠금 발동 시에는 모든 출입이 자동 차단됩니다.</p>
+            </details>
+          </div>
+
+          <!-- 4. 관리자 제어 -->
+          <div id="adminPanel" role="tabpanel" aria-labelledby="adminTab" hidden>
+            <div id="adminLockedView" class="admin-lock-box">
+              <h3>ADD 관리자 인증 필요</h3>
+              <p class="note">비상 잠금, MFA 임계값 조절, 설정 잠금 및 감사 로그 관리는 관리자 전용입니다.</p>
+              <button id="adminUnlockBtn" class="btn-gold" type="button">비밀번호 입력</button>
+            </div>
+
+            <div id="adminConsoleView" hidden>
+              <div class="kpi-row">
+                <div class="kpi"><span>총 로그</span><strong id="kpiTotal">0</strong></div>
+                <div class="kpi"><span>승인</span><strong id="kpiApproved">0</strong></div>
+                <div class="kpi"><span>MFA 보류</span><strong id="kpiHeld">0</strong></div>
+              </div>
+
+              <div class="admin-section">
+                <h3>보안 통제</h3>
+                <label class="check-row"><input id="lockdownToggle" type="checkbox"> 비상 잠금 (Lockdown) 발동</label>
+                <label class="check-row"><input id="lockSettingsToggle" type="checkbox"> 클래스명·목표·초기화 잠금</label>
+              </div>
+
+              <div class="admin-section">
+                <h3>신뢰도 임계값 (MFA 보류 기준)</h3>
+                <div class="range-wrap">
+                  <input id="thresholdSlider" type="range" min="50" max="95" step="5" value="70" aria-label="신뢰도 임계값">
+                  <strong id="thresholdVal">70%</strong>
+                </div>
+              </div>
+
+              <div class="admin-section" style="margin-bottom:0;">
+                <h3>출입 감사 로그</h3>
+                <div class="log-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>시간</th>
+                        <th>결과</th>
+                        <th>판정</th>
+                        <th>조치</th>
+                      </tr>
+                    </thead>
+                    <tbody id="auditLogBody"></tbody>
+                  </table>
+                </div>
+                <div class="admin-btn-grid">
+                  <button id="exportJsonBtn" class="btn-secondary" type="button">JSON 저장</button>
+                  <button id="exportCsvBtn" class="btn-secondary" type="button">CSV 저장</button>
+                  <button id="clearLogsBtn" class="btn-secondary" type="button">로그 비우기</button>
+                  <button id="adminLogoutBtn" class="btn-danger" type="button">관리자 잠금</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="status" class="status-bar" role="status" aria-live="polite">
+          전면 카메라 · 단일 얼굴 특징점 분석 · ADD 출입통제
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    영상과 얼굴 좌표는 외부 서버로 전송되지 않으며 이 탭의 메모리에만 저장됩니다. 외부 CDN(jsDelivr / Google Storage)에서 MediaPipe와 TensorFlow.js 모델을 불러옵니다.
+  </footer>
+
+  <!-- 관리자 비밀번호 모달 -->
+  <div id="adminModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <h3 id="adminModalTitle">ADD 관리자 인증</h3>
+      <p class="note" style="margin:0;">관리자 모드를 열려면 비밀번호를 입력하세요.</p>
+      <input id="adminPasswordInput" type="password" placeholder="비밀번호 입력" autocomplete="off">
+      <div id="adminModalError" class="modal-error" role="alert"></div>
+      <div class="modal-actions">
+        <button id="adminCancelBtn" class="btn-secondary" type="button">취소</button>
+        <button id="adminConfirmBtn" type="button">인증</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <script type="module">
+// Pinned releases: keep the MediaPipe JS and WASM versions identical.
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32';
+const TF = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
+// Admin password requested for ADD security console
+const ADMIN_PASS = 'ADD2010';
+
+const $ = id => document.getElementById(id);
+const video = $('video');
+const canvas = $('overlay');
+const ctx = canvas.getContext('2d');
+
+const DURATION = 1500;
+const STEPS = 12;
+const MAX_GAP = 180;
+const DETECT_INTERVAL = 1000 / 30 - 2;
+const MAX_MISSING_RATIO = 0.25;
+
+// 35 symmetric facial landmarks (guaranteed in both 468 and 478 topologies)
+const FACE_IDX = [
+  10, 152, 234, 454, 172, 136, 397, 365,          // contour / jaw (0..7)
+  33, 133, 362, 263, 159, 145, 386, 374,          // eyes (8..15)
+  70, 63, 105, 66, 107, 336, 296, 334, 293, 300,  // eyebrows (16..25)
+  168, 1, 2, 98, 327,                             // nose (26..30)
+  61, 291, 13, 14                                 // mouth (31..34)
+];
+
+// Facial wireframe connections using MediaPipe FaceLandmarker indices
+const FACE_WIREFRAME = [
+  // Face oval / jaw
+  [10, 338], [338, 297], [297, 332], [332, 284], [284, 251], [251, 389], [389, 356], [356, 454],
+  [454, 323], [323, 361], [361, 288], [288, 397], [397, 365], [365, 379], [379, 378], [378, 400],
+  [400, 377], [377, 152], [152, 148], [148, 176], [176, 149], [149, 150], [150, 136], [136, 172],
+  [172, 58], [58, 132], [132, 93], [93, 234], [234, 127], [127, 162], [162, 21], [21, 54],
+  [54, 103], [103, 67], [67, 109], [109, 10],
+  // Left eyebrow
+  [70, 63], [63, 105], [105, 66], [66, 107],
+  // Right eyebrow
+  [336, 296], [296, 334], [334, 293], [293, 300],
+  // Left eye
+  [33, 160], [160, 159], [159, 158], [158, 133], [133, 153], [153, 145], [145, 144], [144, 33],
+  // Right eye
+  [362, 385], [385, 386], [386, 387], [387, 263], [263, 373], [373, 374], [374, 380], [380, 362],
+  // Nose bridge & wings
+  [168, 6], [6, 197], [197, 195], [195, 5], [5, 1], [1, 2], [98, 2], [2, 327],
+  // Mouth outer & inner
+  [61, 185], [185, 40], [40, 39], [39, 37], [37, 0], [0, 267], [267, 269], [269, 270], [270, 409], [409, 291],
+  [291, 375], [375, 321], [321, 405], [405, 314], [314, 17], [17, 84], [84, 181], [181, 91], [91, 146], [146, 61],
+  [78, 13], [13, 308], [78, 14], [14, 308]
+];
+
+const FEATURES_PER_STEP = FACE_IDX.length * 3; // 105
+
+let trackingSamples = [];
+let lastStats = 0;
+let meshMode = 'key'; // 'key' (35점 + 윤곽선) | 'dense' (전체 메쉬 점)
+let standbyRaf = null;
+let scanY = 0.16;
+let scanDir = 1;
+
+let detector = null;
+let tf = null;
+let stream = null;
+let model = null;
+let loading = false;
+let training = false;
+let predicting = false;
+let capture = null;
+let ring = [];
+let lastVideo = -1;
+let lastDetect = 0;
+let lastPredict = 0;
+let lastLoggedAt = 0;
+let raf = null;
+
+// Core ML data
+let data = [[], []];
+let names = ['임원(인가자)', '외부 방문객'];
+let target = 10;
+let trainedCounts = null;
+
+// Admin & ADD security state
+let isAdmin = false;
+let lockdown = false;
+let lockSettings = false;
+let threshold = 0.70;
+let currentTab = 'collect';
+let auditLogs = [];
+let logSeq = 1;
+let toastTimer = null;
+
+// Live clock
+function updateClock() {
+  const el = $('sysClock');
+  if (el) el.textContent = new Date().toTimeString().slice(0, 8);
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+function showToast(msg) {
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+function addLog(label, confidence, decision, note = '') {
+  const time = new Date().toTimeString().slice(0, 8);
+  auditLogs.unshift({
+    id: logSeq++,
+    time,
+    label,
+    confidence: confidence !== null ? Number((confidence * 100).toFixed(1)) : null,
+    decision,
+    note
+  });
+  if (auditLogs.length > 60) auditLogs.pop();
+  renderAdminLogs();
+}
+
+function say(text) {
+  $('status').textContent = text;
+}
+
+// Standby stylized face landmark schematic so the scanner immediately shows face points
+function drawStandbySchematic() {
+  if (stream) return;
+  const w = 640, h = 480;
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2, cy = h / 2 - 6;
+  const ovalPts = [];
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2;
+    const rx = 86, ry = 114;
+    ovalPts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]);
+  }
+
+  // Face oval wireframe
+  ctx.strokeStyle = lockdown ? 'rgba(239,68,68,0.45)' : 'rgba(36,216,196,0.34)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ovalPts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.closePath();
+  ctx.stroke();
+
+  // Key facial schematic landmarks (brows, eyes, nose, mouth)
+  const keyGroups = [
+    [[cx - 50, cy - 38], [cx - 32, cy - 45], [cx - 14, cy - 40]], // L brow
+    [[cx + 14, cy - 40], [cx + 32, cy - 45], [cx + 50, cy - 38]], // R brow
+    [[cx - 46, cy - 16], [cx - 32, cy - 23], [cx - 18, cy - 16], [cx - 32, cy - 10], [cx - 46, cy - 16]], // L eye
+    [[cx + 18, cy - 16], [cx + 32, cy - 23], [cx + 46, cy - 16], [cx + 32, cy - 10], [cx + 18, cy - 16]], // R eye
+    [[cx, cy - 20], [cx, cy + 16], [cx - 14, cy + 28], [cx + 14, cy + 28]], // nose
+    [[cx - 28, cy + 54], [cx, cy + 48], [cx + 28, cy + 54], [cx, cy + 66], [cx - 28, cy + 54]] // mouth
+  ];
+
+  ctx.strokeStyle = lockdown ? 'rgba(248,113,113,0.45)' : 'rgba(229,190,88,0.42)';
+  ctx.lineWidth = 1.25;
+  for (const grp of keyGroups) {
+    ctx.beginPath();
+    grp.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.stroke();
+  }
+
+  // Draw landmark nodes
+  const allPts = [...ovalPts, ...keyGroups.flat()];
+  ctx.fillStyle = lockdown ? '#fca5a5' : '#24d8c4';
+  for (const [x, y] of allPts) {
+    ctx.beginPath();
+    ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Subtle horizontal biometric scan line
+  scanY += 0.0045 * scanDir;
+  if (scanY > 0.78) scanDir = -1;
+  if (scanY < 0.2) scanDir = 1;
+  const ly = scanY * h;
+  const grad = ctx.createLinearGradient(0, ly - 16, 0, ly + 16);
+  const col = lockdown ? '239,68,68' : '36,216,196';
+  grad.addColorStop(0, `rgba(${col},0)`);
+  grad.addColorStop(0.5, `rgba(${col},0.28)`);
+  grad.addColorStop(1, `rgba(${col},0)`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(cx - 115, ly - 16, 230, 32);
+
+  standbyRaf = requestAnimationFrame(drawStandbySchematic);
+}
+
+function stopStandbySchematic() {
+  cancelAnimationFrame(standbyRaf);
+  standbyRaf = null;
+}
+
+// Mesh display mode toggle
+$('meshKeyBtn').onclick = () => {
+  meshMode = 'key';
+  $('meshKeyBtn').classList.add('active');
+  $('meshDenseBtn').classList.remove('active');
+  $('telPoints').textContent = '35점 (윤곽선)';
+};
+$('meshDenseBtn').onclick = () => {
+  meshMode = 'dense';
+  $('meshDenseBtn').classList.add('active');
+  $('meshKeyBtn').classList.remove('active');
+  $('telPoints').textContent = '전체 메쉬 (468+)';
+};
+
+function resetTrackingStats() {
+  trackingSamples = [];
+  lastStats = 0;
+}
+
+function updateTrackingStats(now, found) {
+  trackingSamples.push({ t: now, found });
+  while (trackingSamples.length && trackingSamples[0].t < now - 1000) trackingSamples.shift();
+  if (now - lastStats < 500) return;
+  lastStats = now;
+  const n = trackingSamples.length;
+  const span = n > 1 ? now - trackingSamples[0].t : 0;
+  const fps = span ? ((n - 1) * 1000) / span : 0;
+  const rate = n ? Math.round((trackingSamples.filter(s => s.found).length / n) * 100) : 0;
+  $('telFps').textContent = `${fps.toFixed(1)}`;
+  $('telRate').textContent = `${rate}%`;
+}
+
+function expiredCapture(now) {
+  if (!capture || now < capture.start) return false;
+  const last = capture.frames.at(-1)?.t ?? capture.start;
+  return now - last > MAX_GAP;
+}
+
+function modelSummary() {
+  if (!trainedCounts) return '아직 학습한 모델이 없습니다.';
+  const counts = names.map((name, c) => `${name} ${trainedCounts[c]}회`).join(' · ');
+  const pending = data.some((d, c) => d.length !== trainedCounts[c]);
+  return `현재 모델: ${counts}로 학습 (임계값 ${Math.round(threshold * 100)}%)${pending ? ' · 추가 데이터는 재학습 후 반영됩니다.' : ''}`;
+}
+
+function selectTab(mode, scroll = false) {
+  currentTab = mode;
+  for (const key of ['collect', 'train', 'predict', 'admin']) {
+    const selected = key === mode;
+    $(key + 'Panel').hidden = !selected;
+    $(key + 'Tab').setAttribute('aria-selected', String(selected));
+    $(key + 'Tab').tabIndex = selected ? 0 : -1;
+  }
+  if (mode !== 'predict') {
+    predicting = false;
+    ring = [];
+    clearPrediction();
+  }
+  controls();
+  if (scroll) $('workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+for (const key of ['collect', 'train', 'predict', 'admin']) {
+  $(key + 'Tab').onclick = () => selectTab(key);
+  $(key + 'Tab').onkeydown = event => {
+    const order = ['collect', 'train', 'predict', 'admin'];
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) || capture || training || loading) return;
+    event.preventDefault();
+    const idx = order.indexOf(key);
+    let next = key;
+    if (event.key === 'Home') next = 'collect';
+    else if (event.key === 'End') next = 'admin';
+    else if (event.key === 'ArrowRight') next = order[(idx + 1) % order.length];
+    else if (event.key === 'ArrowLeft') next = order[(idx + order.length - 1) % order.length];
+    selectTab(next);
+    $(next + 'Tab').focus();
+  };
+}
+
+function changeTarget(value) {
+  if (lockSettings && !isAdmin) {
+    $('target').value = target;
+    say('관리자가 목표 횟수 및 설정을 잠갔습니다.');
+    return;
+  }
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1 || n > 100) {
+    $('target').value = target;
+    say('목표 횟수는 1~100 사이의 정수로 입력하세요.');
+    return;
+  }
+  target = n;
+  $('target').value = n;
+  controls();
+}
+
+$('target').onchange = () => changeTarget($('target').value);
+for (const n of [5, 10, 20]) $('goal' + n).onclick = () => changeTarget(n);
+
+for (let c = 0; c < 2; c++) {
+  $('name' + c).onchange = () => {
+    if (lockSettings && !isAdmin) {
+      $('name' + c).value = names[c];
+      say('관리자가 신원 클래스 설정을 잠갔습니다.');
+      return;
+    }
+    const name = $('name' + c).value.trim();
+    if (!name || name === names[1 - c]) {
+      $('name' + c).value = names[c];
+      say('두 신원 클래스에 서로 다른 이름을 입력하세요.');
+      return;
+    }
+    names[c] = name;
+    ring = [];
+    clearPrediction();
+    controls();
+  };
+}
+
+function controls() {
+  const busy = loading || training || !!capture;
+  const userLocked = lockSettings && !isAdmin;
+
+  $('start').disabled = busy || !!stream;
+  $('stop').disabled = !stream || training;
+
+  for (let c = 0; c < 2; c++) {
+    $('record' + c).disabled = busy || !stream || lockdown;
+    $('count' + c).textContent = data[c].length;
+    $('goal' + c).textContent = target;
+    $('bar' + c).style.width = `${Math.min(100, (data[c].length / target) * 100)}%`;
+    $('name' + c).disabled = busy || userLocked;
+    $('label' + c).textContent = names[c];
+    $('record' + c).setAttribute('aria-label', `${names[c]} 1회 기록`);
+  }
+
+  $('train').disabled = busy || data.some(d => d.length < target);
+  $('target').disabled = busy || userLocked;
+  for (const n of [5, 10, 20]) $('goal' + n).disabled = busy || userLocked;
+  for (const key of ['collect', 'train', 'predict', 'admin']) $(key + 'Tab').disabled = busy;
+
+  $('trainCollectSummary').textContent = `${data[0].length} / ${data[1].length}회`;
+  $('trainThresholdSummary').textContent = `${Math.round(threshold * 100)}%`;
+  $('trainHelp').textContent = `각 신원 클래스를 ${target}회 이상 수집하면 학습할 수 있습니다. (현재 ${data[0].length}회 / ${data[1].length}회)`;
+  $('modelInfo').textContent = $('trainedCounts').textContent = modelSummary();
+  $('reset').disabled = busy || userLocked || (!model && !data[0].length && !data[1].length);
+
+  $('predict').disabled = busy || !model || !stream;
+  $('predict').textContent = predicting ? '실시간 인식 중지' : '실시간 인식 시작';
+
+  // Scanner live indicator
+  const dot = $('liveDot');
+  dot.className = 'live-dot' + (lockdown ? ' lockdown' : stream ? ' on' : '');
+  $('scannerModeLabel').textContent = lockdown
+    ? 'BIOMETRIC FACE SCANNER · 비상 잠금'
+    : stream
+      ? (predicting ? 'BIOMETRIC FACE SCANNER · 실시간 판정' : 'BIOMETRIC FACE SCANNER · 추적 활성')
+      : 'BIOMETRIC FACE SCANNER · 대기';
+
+  // Admin UI sync
+  $('lockdownBanner').hidden = !lockdown;
+  $('adminBadge').textContent = isAdmin ? '관리자 활성' : '일반 모드';
+  $('adminBadge').classList.toggle('active', isAdmin);
+  $('adminHeaderBtn').textContent = isAdmin ? '관리자 잠금' : '관리자 로그인';
+  $('adminLockedView').hidden = isAdmin;
+  $('adminConsoleView').hidden = !isAdmin;
+
+  $('lockdownToggle').checked = lockdown;
+  $('lockSettingsToggle').checked = lockSettings;
+  $('thresholdSlider').value = Math.round(threshold * 100);
+  $('thresholdVal').textContent = `${Math.round(threshold * 100)}%`;
+
+  if (lockdown && currentTab === 'predict' && !predicting) {
+    setClearanceChip('비상 잠금', 'denied');
+  }
+}
+
+function setClearanceChip(text, type = '') {
+  const chip = $('clearanceChip');
+  chip.textContent = text;
+  chip.className = 'clearance-chip' + (type ? ` ${type}` : '');
+}
+
+function clearPrediction(text = '얼굴 대기 중') {
+  $('prediction').textContent = text;
+  $('cameraPrediction').hidden = true;
+  $('cameraPrediction').className = '';
+  setClearanceChip(lockdown ? '비상 잠금' : '대기 중', lockdown ? 'denied' : '');
+  for (let c = 0; c < 2; c++) {
+    $('p' + c).textContent = '—';
+    $('m' + c).value = 0;
+  }
+}
+
+function loadTF() {
+  return new Promise((resolve, reject) => {
+    if (window.tf) return resolve(window.tf);
+    const s = document.createElement('script');
+    s.src = TF;
+    s.crossOrigin = 'anonymous';
+    s.onload = () => resolve(window.tf);
+    s.onerror = () => {
+      s.remove();
+      reject(new Error('TensorFlow.js 다운로드 실패. 네트워크를 확인해 주세요.'));
+    };
+    document.head.append(s);
+  });
+}
+
+async function initialize() {
+  if (detector && tf) return;
+  const [vision, tensorflow] = await Promise.all([
+    import(`${MP}/vision_bundle.mjs`),
+    loadTF()
+  ]);
+  tf = tensorflow;
+  try {
+    await tf.setBackend('webgl');
+    await tf.ready();
+  } catch {
+    await tf.setBackend('cpu');
+    await tf.ready();
+  }
+  const files = await vision.FilesetResolver.forVisionTasks(`${MP}/wasm`);
+  const options = {
+    baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' },
+    runningMode: 'VIDEO',
+    numFaces: 1,
+    minFaceDetectionConfidence: 0.6,
+    minFacePresenceConfidence: 0.6,
+    minTrackingConfidence: 0.6
+  };
+  try {
+    detector = await vision.FaceLandmarker.createFromOptions(files, options);
+  } catch {
+    options.baseOptions.delegate = 'CPU';
+    detector = await vision.FaceLandmarker.createFromOptions(files, options);
+  }
+}
+
+$('start').onclick = async () => {
+  loading = true;
+  controls();
+  say('카메라와 MediaPipe 얼굴 특징점 모델을 준비합니다…');
+  try {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      throw new Error('HTTPS 주소(GitHub Pages 등)에서 Safari 또는 Chrome으로 열어 주세요.');
+    }
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: 'user',
+        width: { ideal: 640 },
+        height: { ideal: 480 },
+        frameRate: { ideal: 30, max: 30 }
+      }
+    });
+    stopStandbySchematic();
+    video.srcObject = stream;
+    await video.play();
+    await initialize();
+    if (document.hidden) throw new Error('화면이 숨겨졌습니다. 돌아온 뒤 카메라를 다시 켜 주세요.');
+    lastVideo = -1;
+    lastDetect = 0;
+    resetTrackingStats();
+    ring = [];
+    say('스캐너 활성. 정면 얼굴을 맞추고 신원 데이터를 수집하세요.');
+    $('cue').textContent = '얼굴 1개를 프레임 안에 맞춰 주세요';
+    stream.getVideoTracks()[0].onended = () => stopCamera();
+    raf = requestAnimationFrame(loop);
+  } catch (e) {
+    stopCamera();
+    say(
+      e.name === 'NotAllowedError'
+        ? '카메라 권한이 필요합니다. 브라우저 설정에서 허용한 뒤 다시 켜 주세요.'
+        : `시작 실패: ${e.message}`
+    );
+  } finally {
+    loading = false;
+    controls();
+  }
+};
+
+function stopCamera() {
+  cancelAnimationFrame(raf);
+  stream?.getTracks().forEach(t => t.stop());
+  stream = null;
+  video.srcObject = null;
+  capture = null;
+  predicting = false;
+  ring = [];
+  resetTrackingStats();
+  $('telFps').textContent = '—';
+  $('telRate').textContent = '—';
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  $('cue').textContent = '카메라를 켜면 얼굴 특징점이 표시됩니다';
+  clearPrediction();
+  controls();
+  if (!standbyRaf) drawStandbySchematic();
+}
+
+$('stop').onclick = () => {
+  stopCamera();
+  say('스캐너를 껐습니다. 수집한 얼굴 데이터는 이 탭에 유지됩니다.');
+};
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && stream) {
+    stopCamera();
+    say('화면 전환으로 카메라를 껐습니다. 다시 켜 주세요.');
+  }
+});
+
+window.addEventListener('pagehide', stopCamera);
+
+function abortCapture(message) {
+  capture = null;
+  ring = [];
+  $('cue').textContent = '다시 기록해 주세요';
+  say(message);
+  controls();
+}
+
+for (let c = 0; c < 2; c++) {
+  $('record' + c).onclick = () => {
+    if (lockdown) {
+      say('비상 잠금 중에는 데이터 수집을 할 수 없습니다.');
+      return;
+    }
+    predicting = false;
+    clearPrediction();
+    ring = [];
+    capture = {
+      label: c,
+      start: performance.now() + 3000,
+      frames: [],
+      attempts: 0,
+      missing: 0
+    };
+    controls();
+    say('3초 준비 후 1.5초 동안 얼굴 특징점 좌표를 기록합니다.');
+  };
+}
+
+function resample(frames) {
+  const start = frames[0].t;
+  const end = frames.at(-1).t;
+  let j = 0;
+  return Array.from({ length: STEPS }, (_, i) => {
+    const t = start + ((end - start) * i) / (STEPS - 1);
+    while (j < frames.length - 2 && frames[j + 1].t < t) j++;
+    const a = frames[j];
+    const b = frames[j + 1];
+    const u = (t - a.t) / (b.t - a.t || 1);
+    return a.v.map((v, k) => v + (b.v[k] - v) * u);
+  });
+}
+
+// Center on the midpoint between eye outer corners (33, 263) and normalize by inter-ocular distance.
+function features(sequence) {
+  return sequence.flatMap(frame => {
+    const lx = frame[8 * 3], ly = frame[8 * 3 + 1], lz = frame[8 * 3 + 2];
+    const rx = frame[11 * 3], ry = frame[11 * 3 + 1], rz = frame[11 * 3 + 2];
+    const cx = (lx + rx) / 2;
+    const cy = (ly + ry) / 2;
+    const cz = (lz + rz) / 2;
+    const scale = Math.max(0.03, Math.hypot(rx - lx, ry - ly, rz - lz));
+    return frame.map((v, k) => {
+      const mod = k % 3;
+      const center = mod === 0 ? cx : mod === 1 ? cy : cz;
+      return ((v - center) / scale) * 0.5;
+    });
+  });
+}
+
+function draw(points) {
+  if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+  }
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  if (!points) return;
+
+  // Draw delicate biometric wireframe contour on the face
+  ctx.strokeStyle = lockdown ? 'rgba(239, 68, 68, 0.72)' : 'rgba(229, 190, 88, 0.65)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  for (const [aIdx, bIdx] of FACE_WIREFRAME) {
+    const a = points[aIdx], b = points[bIdx];
+    if (!a || !b) continue;
+    ctx.moveTo(a.x * w, a.y * h);
+    ctx.lineTo(b.x * w, b.y * h);
+  }
+  ctx.stroke();
+
+  if (meshMode === 'dense') {
+    // Full dense facial landmark points (468 / 478)
+    ctx.fillStyle = lockdown ? 'rgba(252, 165, 165, 0.8)' : 'rgba(36, 216, 196, 0.78)';
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      ctx.beginPath();
+      ctx.arc(p.x * w, p.y * h, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    // 35 key facial landmarks with subtle outer halo rings
+    const dotColor = lockdown ? '#fca5a5' : '#24d8c4';
+    const haloColor = lockdown ? 'rgba(239,68,68,0.35)' : 'rgba(36,216,196,0.32)';
+    for (const idx of FACE_IDX) {
+      const p = points[idx];
+      if (!p) continue;
+      const px = p.x * w, py = p.y * h;
+      ctx.fillStyle = haloColor;
+      ctx.beginPath();
+      ctx.arc(px, py, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = dotColor;
+      ctx.beginPath();
+      ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function processFrame(points, now) {
+  draw(points);
+  if (capture && now < capture.start) {
+    $('cue').textContent = `준비 ${Math.ceil((capture.start - now) / 1000)}초`;
+    return;
+  }
+  if (capture) capture.attempts++;
+
+  if (!points) {
+    clearPrediction('얼굴을 잠시 놓쳤습니다.');
+    if (capture) {
+      capture.missing++;
+      if (expiredCapture(now)) {
+        abortCapture('얼굴 추적이 0.18초 이상 끊겨 저장하지 않았습니다. 밝은 곳에서 다시 기록하세요.');
+      } else {
+        $('cue').textContent = '얼굴 추적 복구 대기 · 기록 중';
+      }
+    } else {
+      if (ring.length && now - ring.at(-1).t > MAX_GAP) ring = [];
+      $('cue').textContent = '얼굴 1개를 보여 주세요';
+    }
+    return;
+  }
+
+  // Mirror x to match the mirrored preview.
+  const frame = {
+    t: now,
+    v: FACE_IDX.flatMap(idx => {
+      const p = points[idx];
+      return [1 - p.x, p.y, p.z];
+    })
+  };
+
+  if (capture) {
+    const frames = capture.frames;
+    if ((frames.length && now - frames.at(-1).t > MAX_GAP) || (!frames.length && now - capture.start > MAX_GAP)) {
+      return abortCapture('처리 속도가 너무 느립니다. 다른 탭이나 앱을 닫고 다시 시도하세요.');
+    }
+    frames.push(frame);
+    $('cue').textContent = `특징점 기록 중 · ${names[capture.label]}`;
+    if (now - capture.start >= DURATION) {
+      if (frames.length < 10) {
+        return abortCapture('실제 관찰한 얼굴 좌표가 부족합니다. 다시 시도하세요.');
+      }
+      if (capture.missing / capture.attempts > MAX_MISSING_RATIO) {
+        return abortCapture('얼굴 누락 비율이 25%를 넘어 저장하지 않았습니다. 밝은 곳에서 다시 기록하세요.');
+      }
+      const sequence = resample(frames);
+      const label = capture.label;
+      const repaired = capture.missing > 0;
+      data[label].push(sequence);
+      capture = null;
+      $('training').textContent = '데이터가 추가되었습니다. 목표 횟수를 모은 뒤 재학습하세요.';
+      $('cue').textContent = '저장 완료';
+      say(`${names[label]} ${data[label].length}회 저장${repaired ? ' (짧은 누락 보간)' : ''}.`);
+      controls();
+    }
+    return;
+  }
+
+  $('cue').textContent = predicting ? '정면 얼굴을 1.5초 동안 보여 주세요' : '얼굴 특징점 추적 중';
+  if (!predicting) return;
+
+  if (ring.length && now - ring.at(-1).t > MAX_GAP) {
+    ring = [];
+    clearPrediction('추적 대기 중');
+  }
+  ring.push(frame);
+  while (ring.length > 2 && ring[1].t < now - DURATION) ring.shift();
+  if (ring.length < 6 || now - ring[0].t < DURATION || now - lastPredict < 250) return;
+  lastPredict = now;
+
+  const recent = trackingSamples;
+  if (recent.length && recent.filter(s => !s.found).length / recent.length > MAX_MISSING_RATIO) {
+    return clearPrediction('얼굴 검출이 불안정합니다. 밝은 곳에서 다시 보여 주세요.');
+  }
+
+  const sequence = resample(ring);
+  const probs = tf.tidy(() => Array.from(model.predict(tf.tensor2d([features(sequence)])).dataSync()));
+  for (let c = 0; c < 2; c++) {
+    $('p' + c).textContent = `${(probs[c] * 100).toFixed(1)}%`;
+    $('m' + c).value = probs[c];
+  }
+  const winner = probs[0] > probs[1] ? 0 : 1;
+  const conf = probs[winner];
+
+  let decision = '출입 승인';
+  let chipType = 'ok';
+  let camClass = '';
+
+  if (lockdown) {
+    decision = '비상 잠금 차단';
+    chipType = 'denied';
+    camClass = 'denied';
+  } else if (conf < threshold) {
+    decision = '추가 인증(MFA) 보류';
+    chipType = 'warn';
+    camClass = 'warn';
+  } else if (winner === 1) {
+    decision = '제한/거부 대상';
+    chipType = 'denied';
+    camClass = 'denied';
+  }
+
+  $('prediction').textContent = `${names[winner]} (${(conf * 100).toFixed(1)}%)`;
+  setClearanceChip(decision, chipType);
+  $('cameraPrediction').textContent = `${names[winner]} · ${(conf * 100).toFixed(1)}% · ${decision}`;
+  $('cameraPrediction').className = camClass;
+  $('cameraPrediction').hidden = false;
+
+  if (now - lastLoggedAt > 2500) {
+    lastLoggedAt = now;
+    addLog(names[winner], conf, decision, lockdown ? 'Lockdown 차단' : '실시간 판정');
+  }
+}
+
+function loop(now) {
+  if (!stream) return;
+  try {
+    if (!training && expiredCapture(now)) {
+      abortCapture('얼굴 추적 또는 카메라가 0.18초 이상 끊겨 저장하지 않았습니다. 다시 기록하세요.');
+    }
+    if (!training && predicting && ring.length && now - ring.at(-1).t > MAX_GAP) {
+      ring = [];
+      clearPrediction('추적 대기 중');
+    }
+    if (!training && video.readyState >= 2 && video.currentTime !== lastVideo && now - lastDetect >= DETECT_INTERVAL) {
+      lastVideo = video.currentTime;
+      lastDetect = now;
+      const points = detector.detectForVideo(video, now).faceLandmarks?.[0];
+      updateTrackingStats(now, !!points);
+      processFrame(points, now);
+    }
+  } catch (e) {
+    stopCamera();
+    say(`얼굴 추적 오류: ${e.message}. 카메라를 다시 켜 주세요.`);
+    return;
+  }
+  raf = requestAnimationFrame(loop);
+}
+
+$('train').onclick = async () => {
+  training = true;
+  predicting = false;
+  ring = [];
+  clearPrediction();
+  controls();
+  resetTrackingStats();
+  $('telFps').textContent = '—';
+  $('telRate').textContent = '학습 중';
+  model?.dispose();
+  model = null;
+  trainedCounts = null;
+  $('progress').value = 0;
+  controls();
+
+  let candidate, x, y;
+  try {
+    const rows = data.flatMap((sequences, label) => sequences.map(s => ({ x: features(s), y: label })));
+    tf.util.shuffle(rows);
+    x = tf.tensor2d(rows.map(r => r.x));
+    y = tf.tensor2d(rows.map(r => (r.y === 0 ? [1, 0] : [0, 1])));
+
+    candidate = tf.sequential();
+    candidate.add(tf.layers.dense({
+      inputShape: [STEPS * FEATURES_PER_STEP],
+      units: 16,
+      activation: 'relu',
+      kernelRegularizer: tf.regularizers.l2({ l2: 0.001 })
+    }));
+    candidate.add(tf.layers.dense({ units: 2, activation: 'softmax' }));
+    candidate.compile({
+      optimizer: tf.train.adam(0.003),
+      loss: 'categoricalCrossentropy',
+      metrics: ['accuracy']
+    });
+
+    await candidate.fit(x, y, {
+      epochs: 60,
+      batchSize: 8,
+      shuffle: true,
+      yieldEvery: 'batch',
+      callbacks: {
+        onEpochEnd: async (epoch, logs) => {
+          if (!Number.isFinite(logs.loss)) {
+            throw new Error('학습 값이 불안정합니다. 데이터를 초기화하고 다시 수집해 주세요.');
+          }
+          $('progress').value = epoch + 1;
+          $('training').textContent = `${epoch + 1} / 60회 · 학습 정확도 ${((logs.acc ?? logs.accuracy ?? 0) * 100).toFixed(0)}%`;
+          await tf.nextFrame();
+        }
+      }
+    });
+
+    model = candidate;
+    candidate = null;
+    trainedCounts = data.map(d => d.length);
+    addLog('시스템', null, '모델 학습 완료', `${names[0]} ${trainedCounts[0]} / ${names[1]} ${trainedCounts[1]}`);
+    selectTab('predict');
+    say('학습 완료. 실시간 인식을 켜고 새로운 얼굴 조건으로 시험하세요.');
+    $('training').textContent += ' · 완료';
+  } catch (e) {
+    $('training').textContent = `학습 실패: ${e.message}`;
+  } finally {
+    x?.dispose();
+    y?.dispose();
+    candidate?.dispose();
+    training = false;
+    ring = [];
+    resetTrackingStats();
+    controls();
+  }
+};
+
+$('predict').onclick = () => {
+  predicting = !predicting;
+  ring = [];
+  clearPrediction(predicting ? '1.5초 동안 얼굴을 정면으로 보여 주세요.' : '인식 중지');
+  controls();
+};
+
+$('reset').onclick = () => {
+  if (lockSettings && !isAdmin) {
+    say('관리자가 초기화 기능을 잠갔습니다.');
+    return;
+  }
+  data = [[], []];
+  model?.dispose();
+  model = null;
+  trainedCounts = null;
+  predicting = false;
+  ring = [];
+  $('progress').value = 0;
+  $('training').textContent = '학습 데이터 대기 중';
+  clearPrediction();
+  addLog('시스템', null, '초기화', '데이터·모델 삭제');
+  say('얼굴 데이터와 모델을 초기화했습니다.');
+  controls();
+};
+
+// ---------------- Admin Mode (Password: ADD2010) ----------------
+function openAdminModal() {
+  $('adminPasswordInput').value = '';
+  $('adminModalError').textContent = '';
+  $('adminModal').hidden = false;
+  setTimeout(() => $('adminPasswordInput').focus(), 20);
+}
+
+function closeAdminModal() {
+  $('adminModal').hidden = true;
+}
+
+function attemptAdminLogin() {
+  const pw = $('adminPasswordInput').value;
+  if (pw === ADMIN_PASS) {
+    isAdmin = true;
+    closeAdminModal();
+    addLog('관리자', null, '로그인 성공', '관리자 활성화');
+    showToast('관리자 모드가 활성화되었습니다.');
+    selectTab('admin');
+    controls();
+  } else {
+    $('adminModalError').textContent = '비밀번호가 일치하지 않습니다.';
+    addLog('관리자', null, '인증 실패', '오입력');
+  }
+}
+
+function logoutAdmin() {
+  isAdmin = false;
+  addLog('관리자', null, '잠금', '일반 모드 전환');
+  showToast('관리자 모드가 잠겼습니다.');
+  controls();
+}
+
+$('adminHeaderBtn').onclick = () => (isAdmin ? logoutAdmin() : openAdminModal());
+$('adminUnlockBtn').onclick = openAdminModal;
+$('adminCancelBtn').onclick = closeAdminModal;
+$('adminConfirmBtn').onclick = attemptAdminLogin;
+$('adminLogoutBtn').onclick = logoutAdmin;
+
+$('adminPasswordInput').onkeydown = e => {
+  if (e.key === 'Enter') attemptAdminLogin();
+  if (e.key === 'Escape') closeAdminModal();
+};
+
+$('lockdownToggle').onchange = e => {
+  if (!isAdmin) return;
+  lockdown = e.target.checked;
+  if (lockdown && capture) abortCapture('비상 잠금 발동으로 기록이 취소되었습니다.');
+  addLog('관리자', null, lockdown ? '비상 잠금 발동' : '비상 잠금 해제', '');
+  say(lockdown ? '비상 잠금(Lockdown) 활성화: 모든 출입 승인 및 수집 차단.' : '비상 잠금이 해제되었습니다.');
+  showToast(lockdown ? '비상 잠금이 발동되었습니다.' : '비상 잠금이 해제되었습니다.');
+  controls();
+};
+
+$('lockSettingsToggle').onchange = e => {
+  if (!isAdmin) return;
+  lockSettings = e.target.checked;
+  addLog('관리자', null, lockSettings ? '설정 잠금' : '설정 해제', '클래스·목표·초기화');
+  controls();
+};
+
+$('thresholdSlider').oninput = e => {
+  if (!isAdmin) return;
+  threshold = Number(e.target.value) / 100;
+  $('thresholdVal').textContent = `${e.target.value}%`;
+  controls();
+};
+
+$('clearLogsBtn').onclick = () => {
+  if (!isAdmin) return;
+  auditLogs = [];
+  renderAdminLogs();
+  showToast('감사 로그를 비웠습니다.');
+};
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$('exportJsonBtn').onclick = () => {
+  if (!isAdmin) return;
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    system: 'ADD 국방과학연구소 얼굴 인식 보안 콘솔',
+    names,
+    target,
+    collectedCounts: data.map(d => d.length),
+    trainedCounts,
+    threshold,
+    lockdown,
+    lockSettings,
+    auditLogs
+  };
+  downloadFile('add_face_security_report.json', JSON.stringify(payload, null, 2), 'application/json');
+  showToast('JSON 리포트를 저장했습니다.');
+};
+
+$('exportCsvBtn').onclick = () => {
+  if (!isAdmin) return;
+  const header = 'ID,시간,인식 결과,신뢰도(%),판정,비고';
+  const rows = auditLogs.map(r =>
+    [r.id, r.time, r.label, r.confidence ?? '', r.decision, r.note]
+      .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
+  );
+  downloadFile('add_face_audit_logs.csv', '\uFEFF' + [header, ...rows].join('\n'), 'text/csv;charset=utf-8');
+  showToast('CSV 로그를 저장했습니다.');
+};
+
+function renderAdminLogs() {
+  const approved = auditLogs.filter(l => l.decision === '출입 승인' || l.decision === '수동 승인').length;
+  const held = auditLogs.filter(l => l.decision.includes('MFA')).length;
+  $('kpiTotal').textContent = auditLogs.length;
+  $('kpiApproved').textContent = approved;
+  $('kpiHeld').textContent = held;
+
+  const tbody = $('auditLogBody');
+  if (!auditLogs.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#64748b;">기록된 로그가 없습니다.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = auditLogs.map(row => `
+    <tr>
+      <td>${row.time}</td>
+      <td>${escapeHtml(row.label)}${row.confidence !== null ? ` (${row.confidence}%)` : ''}</td>
+      <td>${escapeHtml(row.decision)}</td>
+      <td>
+        ${row.confidence !== null ? `
+          <button class="btn-secondary log-act" data-act="approve" data-id="${row.id}">승인</button>
+          <button class="btn-danger log-act" data-act="deny" data-id="${row.id}">반려</button>
+        ` : '—'}
+      </td>
+    </tr>
+  `).join('');
+
+  tbody.querySelectorAll('button[data-act]').forEach(btn => {
+    btn.onclick = () => {
+      if (!isAdmin) return;
+      const id = Number(btn.dataset.id);
+      const act = btn.dataset.act;
+      const entry = auditLogs.find(l => l.id === id);
+      if (!entry) return;
+      entry.decision = act === 'approve' ? '수동 승인' : '수동 반려';
+      entry.note = '관리자 변경';
+      renderAdminLogs();
+      showToast(`로그 #${id} 상태 변경 완료.`);
+    };
+  });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+renderAdminLogs();
+controls();
+drawStandbySchematic();
+
+</script>
+</body>
+</html>
